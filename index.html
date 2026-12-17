@@ -118,7 +118,7 @@ header span{margin-left:auto;font-size:14px}
     <h3 class="sec">Pour te cultiver avant</h3>
     <div class="res" id="debRes"></div>
     <h3 class="sec">Débattre avec Claude</h3>
-    <p class="muted" style="margin:0;font-size:15px">Choisis ton camp, Claude défendra l'autre.</p>
+    <p class="muted" style="margin:0;font-size:15px">Choisis ton camp et écris ton premier argument : le débat s'ouvre dans l'app Claude, qui défendra l'autre camp.</p>
     <div class="pick"><button id="pPour">Je suis pour</button><button id="pContre">Je suis contre</button></div>
     <div class="chat" id="chat"></div>
     <div class="compose"><textarea id="draft" rows="1" placeholder="Ton argument…"></textarea><button id="send" aria-label="Envoyer">↑</button></div>
@@ -142,10 +142,11 @@ header span{margin-left:auto;font-size:14px}
 </style>
 <main id="settings" class="wrap set hide">
   <header><img src="brain.jpg" alt=""><b>Réglages</b></header>
-  <label for="kA">Clé API Claude (Anthropic)</label>
+  <p class="muted" style="font-size:15px">Les histoires du soir et les débats sont préparés chaque semaine et fonctionnent sans clé. Les clés ci-dessous sont facultatives.</p>
+  <label for="kA">Clé API Claude (facultatif)</label>
   <input id="kA" type="password" autocomplete="off" placeholder="sk-ant-…">
   <p class="muted">Crée-la sur <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (ajoute quelques euros de crédit). Elle reste uniquement sur ce téléphone.</p>
-  <label for="kU">Clé Unsplash (photos)</label>
+  <label for="kU">Clé Unsplash (facultatif)</label>
   <input id="kU" type="password" autocomplete="off" placeholder="Access Key">
   <p class="muted">Gratuite : <a href="https://unsplash.com/oauth/applications" target="_blank" rel="noopener">unsplash.com/developers</a> → New Application → copie l'« Access Key ». Sans elle, l'app utilise ses fonds animés.</p>
   <label for="voice">Voix</label>
@@ -185,7 +186,7 @@ nav button.on{color:var(--ink)}
 #chap.on{opacity:1}
 #chap small{color:var(--mute);font-size:14px;font-weight:600}
 #chap b{font-family:var(--serif);font-size:clamp(34px,9vw,54px);font-weight:600;line-height:1.05}
-.ptop{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:2}
+.ptop{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:4}
 .ptop .bar{flex:1;height:3px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
 .ptop .bar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
 .ptop button{width:44px;height:44px;border-radius:22px;background:rgba(0,0,0,.4);font-size:18px}
@@ -258,7 +259,7 @@ async function claude(messages,max,system){
   const j=await r.json();return j.content.map(c=>c.text||'').join('');
 }
 async function claudeJSON(prompt){const t=await claude([{role:'user',content:prompt}],5000);const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
-const errMsg=e=>e.code==='nokey'?'Ajoute ta clé API Claude dans Réglages.':e.code===401?'Clé API Claude invalide. Vérifie-la dans Réglages.':e.code===429?'Trop de demandes, réessaie dans une minute.':e.code===400&&/credit/i.test(e.message||'')?'Plus de crédit sur ton compte Anthropic.':'Erreur ('+(e.code||'réseau')+'). Vérifie ta connexion et réessaie.';
+const errMsg=e=>e.code==='notyet'?'L’histoire de ce soir n’est pas encore prête. Demande à Claude de préparer la semaine suivante.':e.code==='nokey'?'Les nouvelles histoires à la demande demandent une clé API (facultative, dans Réglages).':e.code===401?'Clé API Claude invalide. Vérifie-la dans Réglages.':e.code===429?'Trop de demandes, réessaie dans une minute.':e.code===400&&/credit/i.test(e.message||'')?'Plus de crédit sur ton compte Anthropic.':'Erreur ('+(e.code||'réseau')+'). Vérifie ta connexion et réessaie.';
 
 /* ---------- Unsplash ---------- */
 async function photo(q){
@@ -278,7 +279,7 @@ function render(){
   const st=ls.get('story-'+d,null);
   $('heroTitle').textContent=st?st.titre:t;
   $('heroSub').textContent=st?st.sousTitre||'':'Une histoire narrée, environ 2 minutes.';
-  $('needKey').classList.toggle('hide',!!CFG.key);
+  $('needKey').classList.add('hide');$('regen').classList.toggle('hide',!CFG.key);
   $('wkNum').textContent='Semaine '+w+' sur 52 · '+dom;
   $('wkTitle').textContent=t;
   $('dots').innerHTML=Array.from({length:7},(_,i)=>{const n=(w-1)*7+i+1;return '<i class="'+(S.seen[n]?'on':n===d?'now':'')+'"></i>'}).join('');
@@ -308,7 +309,10 @@ Réponds UNIQUEMENT avec ce JSON :
 }
 async function getStory(d,force,status){
   const k='story-'+d;
-  if(!force){const c=ls.get(k,null);if(c)return c}
+  if(!force){const c=ls.get(k,null);if(c)return c;
+    try{const r=await fetch('stories/day-'+d+'.json',{cache:'no-cache'});if(r.ok){const js=await r.json();ls.set(k,js);return js}}catch(e){}
+    if(!CFG.key)throw{code:'notyet'}}
+  if(!CFG.key)throw{code:'nokey'};
   const old=force?(ls.get(k,{})||{}).titre:'';
   status('Claude écrit l’histoire de ce soir…');
   const js=await claudeJSON(storyPrompt(d,old));
@@ -439,6 +443,7 @@ async function loadDebate(){
   const w=weekOf(dayNum()),[dom,t]=theme(w);
   $('debWk').textContent='Semaine '+w;$('debTheme').textContent=t;
   const k='debate-w'+w;deb=ls.get(k,null);
+  if(!deb){try{const r=await fetch('debates/w'+w+'.json',{cache:'no-cache'});if(r.ok){deb=await r.json();ls.set(k,deb)}}catch(e){}}
   if(!deb){
     $('debLoad').classList.remove('hide');$('debBody').classList.add('hide');
     $('debLoad').innerHTML='<p class="muted" style="margin:0">Claude prépare le débat de la semaine…</p>';
@@ -460,6 +465,8 @@ $('pPour').onclick=()=>{side='pour';saveChat();drawChat()};$('pContre').onclick=
 async function send(){
   const txt=$('draft').value.trim();if(!txt||busy)return;
   if(!side)side='pour';
+  if(!CFG.key){const p='Débattons en français. Question : « '+deb.question+' ». Je suis '+side.toUpperCase()+', défends l’autre camp avec de vrais faits, en 80 à 130 mots par réponse, signale mes erreurs et termine chaque réponse par une question. Mon premier argument : '+txt;
+    const u='https://claude.ai/new?q='+encodeURIComponent(p);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();return}
   busy=true;chat.push({role:'user',content:txt});$('draft').value='';drawChat();
   const el=document.createElement('div');el.className='msg ai';el.textContent='…';$('chat').appendChild(el);el.scrollIntoView({block:'end',behavior:'smooth'});
   const sys=`Tu es un adversaire de débat bienveillant mais exigeant, en français. Question : « ${deb.question} ». L'utilisateur est ${side.toUpperCase()}, tu défends donc l'autre camp avec de vrais faits, dates et exemples. Réponds en 80 à 130 mots, sans mise en forme markdown : réagis à son argument, signale toute erreur factuelle, apporte un contre-argument solide, puis termine par une question qui le pousse à approfondir. Si on te demande un bilan, note sa performance sur 10 et dis ce qu'il doit lire ou regarder pour progresser.`;
@@ -488,7 +495,6 @@ $('testSet').onclick=async()=>{
 $('wipe').onclick=()=>{if($('wipe').dataset.c){try{Object.keys(localStorage).filter(k=>k.startsWith('cortex.')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}else{$('wipe').dataset.c=1;$('wipe').textContent='Appuie encore pour tout effacer'}};
 
 render();
-if(!CFG.key)show('settings');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
