@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cortex">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Cortex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050507;--card:#111116;--line:#24242c;--ink:#f1efe9;--mute:#9a98a3;--acc:#b8a9ff;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.05;margin:0}
+.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+.muted{color:var(--mute)}
+.hide{display:none!important}
+header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+header img{width:40px;height:40px;border-radius:12px;object-fit:cover}
+header b{font-family:var(--serif);font-size:26px;font-weight:600}
+header span{margin-left:auto;font-size:14px}
+.play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:16px;border-radius:16px;background:var(--ink);color:#050507;font-weight:700;font-size:17px}
+.play svg{width:20px;height:20px}
+.ghost{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:1px solid var(--line);font-weight:600}
+.sec{font-family:var(--serif);font-size:26px;margin:30px 0 10px}
+.list{display:grid;gap:8px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);min-height:56px}
+.item em{font-style:normal;color:var(--mute);font-size:13px;width:34px;flex:none}
+.item div{flex:1}
+.item small{display:block;color:var(--mute);font-size:13px}
+.item.cur{border-color:var(--acc)}
+.item.done em{color:var(--acc)}
+.qbox{padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-top:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;margin:14px -18px 0;height:min(58vh,440px);overflow:hidden;background:#000}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85;animation:kb 26s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.05)}to{transform:scale(1.18) translate(-2%,2%)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#050507 96%)}
+.hero .txt{position:absolute;left:18px;right:18px;bottom:16px;z-index:1}
+.hero small{color:var(--acc);font-weight:600;font-size:14px}
+.hero h1{font-size:clamp(34px,9vw,50px);margin:6px 0 4px}
+.hero p{margin:0;color:#cfcdd6;font-size:15px}
+.week{margin-top:26px;padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.week h2{font-size:28px;margin:4px 0 10px}
+.dots{display:flex;gap:6px}
+.dots i{flex:1;height:6px;border-radius:3px;background:#2a2a33}
+.dots i.on{background:var(--acc)}.dots i.now{background:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.stats b{display:block;font-family:var(--serif);font-size:30px;line-height:1}
+.stats span{font-size:13px;color:var(--mute)}
+.warn{margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--acc);font-size:15px}
+</style>
+<main id="home" class="wrap">
+  <header><img src="brain.jpg" alt=""><b>Cortex</b><span class="muted" id="dayLbl">Jour 1 / 365</span></header>
+  <div class="hero">
+    <img src="brain.jpg" alt="">
+    <div class="txt"><small id="heroWeek">Semaine 1</small><h1 id="heroTitle">L'histoire de ce soir</h1><p id="heroSub">Une histoire narrée, environ 2 minutes.</p></div>
+  </div>
+  <div class="warn hide" id="needKey">Pour que Claude écrive tes histoires, ajoute ta clé API dans <a href="#" id="goSet">Réglages</a>.</div>
+  <button class="play" id="playBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span>Regarder l'histoire du soir</span></button>
+  <button class="ghost" id="regen">Nouvelle histoire sur ce thème</button>
+  <div class="week"><span class="muted" style="font-size:14px" id="wkNum">Semaine 1 sur 52</span><h2 id="wkTitle">—</h2><div class="dots" id="dots"></div></div>
+  <div class="stats">
+    <div><b id="stDone">0</b><span>histoires vues</span></div>
+    <div><b id="stStreak">0</b><span>soirs d'affilée</span></div>
+    <div><b id="stDeb">0</b><span>débats</span></div>
+  </div>
+  <h3 class="sec">Histoires vues</h3>
+  <div class="list" id="past"><p class="muted">Ta première histoire t'attend ce soir.</p></div>
+</main>
+
+<style>
+.debate h1{font-size:clamp(30px,8vw,44px);margin:8px 0 6px}
+.qbox h2{font-size:28px}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.sides div{padding:14px;border-radius:14px;border:1px solid var(--line);font-size:14px}
+.sides b{display:block;margin-bottom:6px}
+.sides ul{margin:0;padding-left:18px}
+.res{display:grid;gap:8px}
+.res a{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:56px}
+.res a em{font-style:normal;font-size:12px;font-weight:700;color:#050507;background:var(--acc);border-radius:8px;padding:3px 8px;flex:none}
+.res a small{display:block;color:var(--mute);font-size:13px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.pick button{min-height:50px;border-radius:14px;border:1px solid var(--line);font-weight:600}
+.pick button.on{background:var(--ink);color:#050507}
+.chat{display:grid;gap:10px;margin-top:14px}
+.msg{padding:12px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap;font-size:15px}
+.msg.me{justify-self:end;background:#2b2840}
+.msg.ai{background:var(--card);border:1px solid var(--line);font-family:var(--serif);font-size:19px;line-height:1.35}
+.compose{display:flex;gap:8px;margin-top:12px;align-items:flex-end}
+.compose textarea{flex:1;min-height:50px;max-height:160px;resize:none;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:13px;font:16px/1.4 Manrope,sans-serif}
+.compose button{width:50px;height:50px;border-radius:14px;background:var(--ink);color:#050507;font-weight:700;flex:none}
+</style>
+<main id="debate" class="wrap debate hide">
+  <header><img src="brain.jpg" alt=""><b>Débat</b><span class="muted" id="debWk">Semaine 1</span></header>
+  <h1 id="debTheme">Le débat de la semaine</h1>
+  <p class="muted" style="margin:0">Prépare-toi avec les ressources, puis défends ta position face à Claude.</p>
+  <div id="debLoad" class="qbox"><p class="muted" style="margin:0">Préparation du débat…</p></div>
+  <div id="debBody" class="hide">
+    <div class="qbox"><span class="muted" style="font-size:14px">La question</span><h2 id="debQ"></h2>
+      <div class="sides"><div><b>Pour</b><ul id="debPour"></ul></div><div><b>Contre</b><ul id="debContre"></ul></div></div></div>
+    <h3 class="sec">Pour te cultiver avant</h3>
+    <div class="res" id="debRes"></div>
+    <h3 class="sec">Débattre avec Claude</h3>
+    <p class="muted" style="margin:0;font-size:15px">Choisis ton camp, Claude défendra l'autre.</p>
+    <div class="pick"><button id="pPour">Je suis pour</button><button id="pContre">Je suis contre</button></div>
+    <div class="chat" id="chat"></div>
+    <div class="compose"><textarea id="draft" rows="1" placeholder="Ton argument…"></textarea><button id="send" aria-label="Envoyer">↑</button></div>
+    <button class="ghost" id="resetChat">Recommencer le débat</button>
+  </div>
+</main>
+
+<main id="path" class="wrap hide">
+  <header><img src="brain.jpg" alt=""><b>Parcours</b><span class="muted">52 semaines</span></header>
+  <h1 style="font-size:clamp(30px,8vw,44px);margin:8px 0 14px">Un domaine par semaine</h1>
+  <div class="list" id="weeks"></div>
+</main>
+
+<style>
+.set label{display:block;font-weight:600;margin:18px 0 6px}
+.set input,.set select{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:16px Manrope,sans-serif}
+.set p{font-size:14px;margin:6px 0 0}
+.set .row{display:flex;gap:10px;align-items:center}
+.set input[type=range]{padding:0;accent-color:var(--acc)}
+.ok{color:#8fe3b0}.ko{color:#ff9a8a}
+</style>
+<main id="settings" class="wrap set hide">
+  <header><img src="brain.jpg" alt=""><b>Réglages</b></header>
+  <label for="kA">Clé API Claude (Anthropic)</label>
+  <input id="kA" type="password" autocomplete="off" placeholder="sk-ant-…">
+  <p class="muted">Crée-la sur <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (ajoute quelques euros de crédit). Elle reste uniquement sur ce téléphone.</p>
+  <label for="kU">Clé Unsplash (photos)</label>
+  <input id="kU" type="password" autocomplete="off" placeholder="Access Key">
+  <p class="muted">Gratuite : <a href="https://unsplash.com/oauth/applications" target="_blank" rel="noopener">unsplash.com/developers</a> → New Application → copie l'« Access Key ». Sans elle, l'app utilise ses fonds animés.</p>
+  <label for="voice">Voix</label>
+  <select id="voice"></select>
+  <p class="muted">Pour une voix plus naturelle : Réglages iPhone → Accessibilité → Contenu énoncé → Voix → Français → télécharge une voix « Améliorée ».</p>
+  <label for="rate">Vitesse de lecture</label>
+  <div class="row"><input id="rate" type="range" min="0.8" max="1.2" step="0.05" value="1"><span id="rateV">1.0</span></div>
+  <button class="play" id="saveSet">Enregistrer</button>
+  <button class="ghost" id="testSet">Tester la voix et les clés</button>
+  <p id="testOut" class="muted"></p>
+  <button class="ghost" id="wipe" style="margin-top:30px;color:#ff9a8a">Effacer toutes mes données</button>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:rgba(8,8,11,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+nav button{display:grid;justify-items:center;gap:2px;min-height:48px;font-size:12px;color:var(--mute)}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--ink)}
+</style>
+<nav>
+  <button data-t="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4.5v15l13-7.5z"/></svg>Ce soir</button>
+  <button data-t="debate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11v8H8l-4 3zM10 16h6l4 3v-9h-3"/></svg>Débat</button>
+  <button data-t="path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V5M5 5h10l-2 4 2 4H5"/></svg>Parcours</button>
+  <button data-t="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Réglages</button>
+</nav>
+
+<style>
+#player{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#player .veil{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.8)),linear-gradient(180deg,transparent 55%,rgba(0,0,0,.6));pointer-events:none}
+#cap{position:absolute;left:6%;right:6%;bottom:calc(env(safe-area-inset-bottom) + 14%);text-align:center;font-family:var(--serif);font-weight:600;font-size:clamp(25px,6.6vw,40px);line-height:1.2;text-shadow:0 2px 18px rgba(0,0,0,.95)}
+#cap span{opacity:.18;transition:opacity .25s,color .25s}
+#cap span.on{opacity:1}#cap span.now{color:var(--acc);opacity:1}
+#credit{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);font-size:11px;color:rgba(255,255,255,.55)}
+#credit a{color:inherit}
+#chap{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;opacity:0;transition:opacity .9s;pointer-events:none;padding:0 10%;background:rgba(0,0,0,.55)}
+#chap.on{opacity:1}
+#chap small{color:var(--mute);font-size:14px;font-weight:600}
+#chap b{font-family:var(--serif);font-size:clamp(34px,9vw,54px);font-weight:600;line-height:1.05}
+.ptop{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:2}
+.ptop .bar{flex:1;height:3px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
+.ptop .bar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+.ptop button{width:44px;height:44px;border-radius:22px;background:rgba(0,0,0,.4);font-size:18px}
+#pstat{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:14px;padding:0 12%;font-family:var(--serif);font-size:26px}
+#pstat .spin{width:46px;height:46px;margin:0 auto;border:2px solid #333;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#end{position:absolute;inset:0;overflow:auto;background:rgba(0,0,0,.85);padding:calc(env(safe-area-inset-top) + 70px) 22px calc(env(safe-area-inset-bottom) + 30px);z-index:3}
+#end .in{max-width:560px;margin:0 auto}
+#end h2{font-size:clamp(32px,8vw,46px);margin-bottom:16px}
+#end ol{padding-left:22px;margin:0 0 18px;font-size:17px}
+#end li{margin-bottom:10px}
+#end .q{font-family:var(--serif);font-size:24px;line-height:1.25;padding:16px;border-left:2px solid var(--acc);margin:0 0 10px}
+</style>
+<section id="player" class="hide">
+  <canvas id="cv"></canvas>
+  <div class="veil"></div>
+  <div id="chap"><small id="chapN"></small><b id="chapT"></b></div>
+  <div id="cap"></div>
+  <div id="credit"></div>
+  <div id="pstat"><div class="spin"></div><div id="pmsg"></div></div>
+  <div id="end" class="hide"><div class="in">
+    <span class="muted" style="font-size:14px">À retenir</span>
+    <h2 id="endT"></h2><ol id="endL"></ol><p class="q" id="endQ"></p>
+    <button class="play" id="toDebate">En débattre avec Claude</button>
+    <button class="ghost" id="replay">Revoir l'histoire</button>
+    <button class="ghost" id="closeEnd">Fermer</button>
+  </div></div>
+  <div class="ptop"><div class="bar"><i id="prog"></i></div><button id="pause" aria-label="Pause">❚❚</button><button id="close" aria-label="Fermer">✕</button></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODEL='claude-sonnet-5-5';
+const THEMES=[
+["Univers","L'origine de l'univers"],["Mythologie","Les dieux de l'Olympe"],["Océans","Les grands mystères des océans"],["Mathématiques","Les nombres qui ont changé le monde"],
+["Histoire","L'Égypte des pharaons"],["Mythologie","Les héros grecs : Héraclès, Ulysse, Persée"],["Science","Le corps humain"],["Histoire","La traite négrière et l'esclavage"],
+["Figures","Les génies de la science : Newton, Einstein, Curie"],["Histoire","Les empires d'Afrique : Mali, Songhaï, Éthiopie"],["Univers","Les planètes du système solaire"],["Histoire","Rome, de la République à l'Empire"],
+["Mythologie","Les mythes nordiques"],["Science","L'évolution et l'origine de l'homme"],["Science","Les inventions qui ont changé le monde"],["Histoire","Les révolutions : française, américaine, haïtienne"],
+["Univers","Les trous noirs et l'espace-temps"],["Figures","Les grands explorateurs"],["Philosophie","Socrate, Platon, Aristote"],["Science","Les dinosaures et les grandes extinctions"],
+["Figures","Les abolitionnistes et les luttes pour la liberté"],["Économie","L'histoire de la monnaie et de l'argent"],["Culture","Les grandes religions du monde"],["Histoire","Les grandes épidémies"],
+["Mathématiques","Pythagore, Euclide, Gauss"],["Science","Volcans, séismes : la Terre vivante"],["Mythes","Mythes et légendes du monde"],["Histoire","La Première Guerre mondiale"],
+["Histoire","La Seconde Guerre mondiale"],["Figures","Martin Luther King, Mandela, les droits civiques"],["Science","L'informatique et l'intelligence artificielle"],["Science","L'atome et la physique quantique"],
+["Histoire","La Chine impériale"],["Histoire","Mayas, Aztèques, Incas"],["Art","Vinci, Michel-Ange, Picasso"],["Océans","Les créatures des abysses"],
+["Univers","La conquête spatiale"],["Histoire","Mongols, Ottomans, Perses : les grands empires"],["Figures","Les grands entrepreneurs de l'histoire"],["Science","Le cerveau et la psychologie"],
+["Mathématiques","L'infini et les paradoxes"],["Histoire","La Guerre froide"],["Histoire","Le Japon des samouraïs"],["Mystères","Les grandes énigmes de l'archéologie"],
+["Histoire","La colonisation et les indépendances"],["Philosophie","Descartes, Voltaire, Nietzsche"],["Science","Le climat et l'avenir de la planète"],["Figures","Alexandre, Hannibal, Napoléon"],
+["Science","La lumière, les ondes et les couleurs"],["Figures","Les grandes femmes de l'histoire"],["Mythes","Légendes urbaines et mythes modernes"],["Univers","La vie ailleurs dans l'univers ?"]];
+
+const VIS=["etoiles","nebuleuse","bougie","engrenages","livre","ocean","feu","carte","colonnes","atome","chaines","portrait","terre","cerveau","pluie","foule"];
+const ls={get(k,d){try{const v=localStorage.getItem('cortex.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cortex.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- state ---------- */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parseDay=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+let S=Object.assign({start:today(),seen:{},debates:0,last:null,streak:0},ls.get('state',{}));
+let CFG=Object.assign({key:'',unsplash:'',voice:'',rate:1},ls.get('cfg',{}));
+const save=()=>ls.set('state',S);save();
+const dayNum=()=>Math.min(365,Math.max(1,Math.round((parseDay(today())-parseDay(S.start))/864e5)+1));
+const weekOf=d=>Math.min(52,Math.ceil(d/7));
+const theme=w=>THEMES[w-1];
+
+/* ---------- Claude API ---------- */
+async function claude(messages,max,system){
+  if(!CFG.key)throw{code:'nokey'};
+  const body={model:MODEL,max_tokens:max||4000,messages};if(system)body.system=system;
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':CFG.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{code:r.status,message:m}}
+  const j=await r.json();return j.content.map(c=>c.text||'').join('');
+}
+async function claudeJSON(prompt){const t=await claude([{role:'user',content:prompt}],5000);const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
+const errMsg=e=>e.code==='nokey'?'Ajoute ta clé API Claude dans Réglages.':e.code===401?'Clé API Claude invalide. Vérifie-la dans Réglages.':e.code===429?'Trop de demandes, réessaie dans une minute.':e.code===400&&/credit/i.test(e.message||'')?'Plus de crédit sur ton compte Anthropic.':'Erreur ('+(e.code||'réseau')+'). Vérifie ta connexion et réessaie.';
+
+/* ---------- Unsplash ---------- */
+async function photo(q){
+  if(!CFG.unsplash||!q)return null;
+  try{const r=await fetch('https://api.unsplash.com/search/photos?per_page=3&orientation=portrait&content_filter=high&query='+encodeURIComponent(q),{headers:{Authorization:'Client-ID '+CFG.unsplash}});
+    if(!r.ok)return null;const j=await r.json();const p=j.results&&j.results[0];if(!p)return null;
+    return{url:p.urls.raw+'&w=1080&h=1920&fit=crop&q=75&fm=jpg',name:p.user.name,link:p.user.links.html+'?utm_source=cortex&utm_medium=referral'}}catch(e){return null}
+}
+const imgs={};
+function loadImg(u){if(imgs[u])return imgs[u].p;const im=new Image();const p=new Promise(r=>{im.onload=()=>r(im);im.onerror=()=>r(null)});im.src=u;imgs[u]={im,p};return p}
+
+/* ---------- home ---------- */
+function render(){
+  const d=dayNum(),w=weekOf(d),[dom,t]=theme(w),dw=((d-1)%7)+1;
+  $('dayLbl').textContent='Jour '+d+' / 365';
+  $('heroWeek').textContent='Semaine '+w+' · '+dom+' · soir '+dw+'/7';
+  const st=ls.get('story-'+d,null);
+  $('heroTitle').textContent=st?st.titre:t;
+  $('heroSub').textContent=st?st.sousTitre||'':'Une histoire narrée, environ 2 minutes.';
+  $('needKey').classList.toggle('hide',!!CFG.key);
+  $('wkNum').textContent='Semaine '+w+' sur 52 · '+dom;
+  $('wkTitle').textContent=t;
+  $('dots').innerHTML=Array.from({length:7},(_,i)=>{const n=(w-1)*7+i+1;return '<i class="'+(S.seen[n]?'on':n===d?'now':'')+'"></i>'}).join('');
+  $('stDone').textContent=Object.keys(S.seen).length;$('stStreak').textContent=S.streak;$('stDeb').textContent=S.debates;
+  const past=Object.entries(S.seen).sort((a,b)=>b[0]-a[0]);
+  if(past.length)$('past').innerHTML=past.map(([n,ti])=>'<button class="item done" data-day="'+n+'"><em>J'+n+'</em><div>'+esc(ti)+'<small>'+esc(theme(weekOf(+n))[1])+'</small></div><span class="muted">▶</span></button>').join('');
+  $('weeks').innerHTML=THEMES.map(([dom,t],i)=>{const w2=i+1,done=Array.from({length:7},(_,j)=>S.seen[i*7+j+1]).filter(Boolean).length;return '<div class="item'+(w2===w?' cur':'')+(done===7?' done':'')+'"><em>S'+w2+'</em><div>'+esc(t)+'<small>'+esc(dom)+(done?' · '+done+'/7 vues':'')+'</small></div></div>'}).join('');
+}
+$('past').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b)openStory(+b.dataset.day,false)});
+$('goSet').onclick=e=>{e.preventDefault();show('settings')};
+
+/* ---------- tabs ---------- */
+function show(t){for(const id of['home','debate','path','settings'])$(id).classList.toggle('hide',id!==t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);if(t==='debate')loadDebate();if(t==='settings')fillSet()}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+
+/* ---------- story ---------- */
+function storyPrompt(d,avoid){
+  const w=weekOf(d),[dom,t]=theme(w),dw=((d-1)%7)+1;
+  const prev=Object.entries(S.seen).filter(([n])=>weekOf(+n)===w&&+n!==d).map(([,x])=>x);
+  return `Tu écris le script narré d'une courte vidéo de culture générale en français, dans le style des vidéos TikTok cinématographiques et contemplatives : phrases courtes, rythme posé, tension, une révélation, ton captivant mais rigoureux.
+Thème de la semaine (${dom}) : « ${t} ». C'est le soir ${dw} sur 7${dw===1?' : commence par une histoire fondatrice qui donne envie d’en savoir plus':''}${dw===7?' : termine la semaine par une histoire qui relie tout ce qui a été vu':''}.
+${prev.length?'Déjà racontées cette semaine (ne les répète pas) : '+prev.join(' ; ')+'.':''}${avoid?' Choisis un angle différent de : '+avoid+'.':''}
+Raconte l'histoire vraie d'une personne, d'un événement, d'un mythe ou d'une idée précise, avec des dates, des lieux et des noms exacts. N'invente rien ; pour un mythe, dis que c'est un mythe. Sur les sujets douloureux, reste factuel et digne.
+Environ 280 à 340 mots au total, en 2 ou 3 chapitres, 12 à 16 scènes. Chaque scène : une ou deux phrases courtes (25 mots max) ; "photo" = 2 à 4 mots-clés EN ANGLAIS décrivant une photo réelle, concrète et atmosphérique à chercher dans une banque d'images (paysage, objet, lieu, matière, ciel, statue, ruine, carte ancienne… jamais de nom de personne vivante) ; "visuel" = un fond de secours parmi : ${VIS.join(', ')}.
+Réponds UNIQUEMENT avec ce JSON :
+{"titre":"titre court et intrigant","sousTitre":"une ligne","chapitres":[{"titre":"...","scenes":[{"texte":"...","photo":"...","visuel":"..."}]}],"aRetenir":["fait 1","fait 2","fait 3"],"question":"une question de débat ouverte liée à l'histoire"}`;
+}
+async function getStory(d,force,status){
+  const k='story-'+d;
+  if(!force){const c=ls.get(k,null);if(c)return c}
+  const old=force?(ls.get(k,{})||{}).titre:'';
+  status('Claude écrit l’histoire de ce soir…');
+  const js=await claudeJSON(storyPrompt(d,old));
+  if(!js||!Array.isArray(js.chapitres))throw{code:'format'};
+  if(CFG.unsplash){
+    status('Recherche des images…');
+    const sc=js.chapitres.flatMap(c=>c.scenes||[]);
+    const res=await Promise.all(sc.map(s=>photo(s.photo)));
+    sc.forEach((s,i)=>{if(res[i])s.img=res[i]});
+  }
+  ls.set(k,js);return js;
+}
+
+/* ---------- voice ---------- */
+const syn=window.speechSynthesis;let voices=[];
+function loadVoices(){voices=(syn?syn.getVoices():[]).filter(v=>/^fr/i.test(v.lang));if(!$('settings').classList.contains('hide'))fillVoices()}
+if(syn){loadVoices();syn.onvoiceschanged=loadVoices}
+function pickVoice(){return voices.find(v=>v.name===CFG.voice)||voices.find(v=>/enhanced|améliorée|premium/i.test(v.name)&&/fr-FR/i.test(v.lang))||voices.find(v=>/fr-FR/i.test(v.lang))||voices[0]||null}
+function say(text,onWord){return new Promise(res=>{
+  if(!syn){const ms=Math.max(2200,text.split(/\s+/).length*400);let i=0;const n=text.split(/\s+/).length;const iv=setInterval(()=>{if(!paused){onWord&&onWord(i++);if(i>n)clearInterval(iv)}},ms/n);setTimeout(()=>{clearInterval(iv);res()},ms);return}
+  const u=new SpeechSynthesisUtterance(text);const v=pickVoice();if(v)u.voice=v;u.lang=v?v.lang:'fr-FR';u.rate=CFG.rate||1;u.pitch=.95;
+  let gotB=false,fi=0;const n=text.split(/\s+/).length;
+  const iv=setInterval(()=>{if(!gotB&&!paused&&onWord)onWord(fi++)},330/(CFG.rate||1));
+  u.onboundary=e=>{if(e.name&&e.name!=='word')return;gotB=true;clearInterval(iv);onWord&&onWord(text.slice(0,e.charIndex).split(/\s+/).filter(Boolean).length)};
+  const done=()=>{clearInterval(iv);onWord&&onWord(n);res()};u.onend=done;u.onerror=done;syn.speak(u);
+})}
+
+/* ---------- player ---------- */
+let scenes=[],cur=-1,paused=false,story=null,storyDay=0,runId=0;
+const P=$('player');
+async function openStory(d,force){
+  P.classList.remove('hide');$('end').classList.add('hide');$('pstat').classList.remove('hide');$('cap').innerHTML='';$('credit').innerHTML='';$('prog').style.width='0';$('chap').classList.remove('on');
+  $('pstat').innerHTML='<div class="spin"></div><div id="pmsg">Préparation…</div>';
+  if(syn){syn.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}/* unlock audio on iOS */
+  startLoop();
+  const my=++runId;
+  try{story=await getStory(d,force,m=>{if(my===runId&&$('pmsg'))$('pmsg').textContent=m})}
+  catch(e){if(my!==runId)return;$('pstat').innerHTML='<div>'+esc(errMsg(e))+'</div>';return}
+  if(my!==runId)return;
+  storyDay=d;render();
+  scenes=[];story.chapitres.forEach((c,ci)=>(c.scenes||[]).forEach((s,si)=>scenes.push({t:String(s.texte||''),v:VIS.includes(s.visuel)?s.visuel:'etoiles',img:s.img&&/^https:\/\//.test(s.img.url)?s.img:null,ch:si===0?{n:ci+1,t:String(c.titre||'')}:null})));
+  if(my===runId&&$('pmsg'))$('pmsg').textContent='Chargement des images…';
+  await Promise.race([Promise.all(scenes.slice(0,3).filter(s=>s.img).map(s=>loadImg(s.img.url))),new Promise(r=>setTimeout(r,6000))]);
+  scenes.forEach(s=>s.img&&loadImg(s.img.url));
+  if(my!==runId)return;
+  $('pstat').classList.add('hide');
+  play(my);
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function waitPause(my){while(paused&&my===runId)await sleep(200)}
+async function play(my){
+  paused=false;$('pause').textContent='❚❚';
+  for(let i=0;i<scenes.length;i++){
+    if(my!==runId)return;await waitPause(my);
+    const s=scenes[i];
+    if(s.ch){setScene(s,true);$('cap').innerHTML='';$('chapN').textContent='Chapitre '+s.ch.n;$('chapT').textContent=s.ch.t;$('chap').classList.add('on');await say('Chapitre '+s.ch.n+'. '+s.ch.t+'.');await sleep(400);if(my!==runId)return;$('chap').classList.remove('on')}
+    await waitPause(my);
+    setScene(s,false);
+    const words=s.t.split(/\s+/).filter(Boolean);
+    $('cap').innerHTML=words.map(w=>'<span>'+esc(w)+'</span> ').join('');
+    $('prog').style.width=((i+1)/scenes.length*100)+'%';
+    const sp=$('cap').children;
+    await say(s.t,k=>{if(my!==runId)return;for(let j=0;j<sp.length;j++)sp[j].className=j<k?'on':j===k?'now':''});
+    await sleep(350);
+  }
+  if(my===runId)finish();
+}
+function setScene(s){
+  if(s.img){setVis({img:s.img.url});$('credit').innerHTML='Photo <a href="'+esc(s.img.link)+'" target="_blank" rel="noopener">'+esc(s.img.name)+'</a> / <a href="https://unsplash.com/?utm_source=cortex&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>'}
+  else{setVis(s.v);$('credit').innerHTML=''}
+}
+function finish(){
+  if(!S.seen[storyDay]){
+    S.seen[storyDay]=story.titre;
+    const t=today();if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak=S.last===ys?S.streak+1:1;S.last=t}
+    save();render();
+  }
+  $('endT').textContent=story.titre;
+  $('endL').innerHTML=(story.aRetenir||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+  $('endQ').textContent=story.question||'';
+  $('end').classList.remove('hide');
+}
+function closePlayer(){runId++;paused=false;if(syn)syn.cancel();P.classList.add('hide');stopLoop()}
+$('close').onclick=closePlayer;$('closeEnd').onclick=closePlayer;
+$('replay').onclick=()=>{$('end').classList.add('hide');if(syn)syn.cancel();play(++runId)};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'❚❚';if(syn){paused?syn.pause():syn.resume()}};
+$('playBtn').onclick=()=>openStory(dayNum(),false);
+$('regen').onclick=()=>openStory(dayNum(),true);
+$('toDebate').onclick=()=>{const q=story.question,ti=story.titre;closePlayer();show('debate');if(q)$('draft').value='Sur l’histoire « '+ti+' » : '+q+' Mon avis : '};
+
+/* ---------- visuals ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,raf=0,vis='cerveau',prevVis=null,fade=1,t0=performance.now(),visT=0,prevT=0;
+const brain=new Image();brain.src='brain.jpg';
+function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR}
+const ro=new ResizeObserver(rs);ro.observe(cv);
+function rnd(n){let s=n*9301+49297;return()=>((s=(s*9301+49297)%233280)/233280)}
+const STARS=(()=>{const r=rnd(7);return Array.from({length:260},()=>[r(),r(),r()])})();
+const key=v=>typeof v==='string'?v:v.img;
+function setVis(v){if(key(v)!==key(vis)){prevVis=vis;prevT=visT;vis=v;visT=performance.now();fade=0}}
+const D={
+ etoiles(t){cx.fillStyle='#02030a';cx.fillRect(0,0,W,H);const z=1+t*.012;for(const[x,y,s]of STARS){const px=(x-.5)*W*z+W/2,py=(y-.5)*H*z+H/2;cx.globalAlpha=.3+.7*Math.abs(Math.sin(t*s*2+x*9));cx.fillStyle='#fff';cx.fillRect(px,py,s*2+.4,s*2+.4)}cx.globalAlpha=1},
+ nebuleuse(t){D.etoiles(t);const c=[['200,120,90',.3,.45],['120,110,220',.65,.4],['230,200,160',.5,.62]];for(const[col,x,y]of c){const r=Math.max(W,H)*.45,gx=W*(x+.04*Math.sin(t*.1+x*5)),gy=H*(y+.04*Math.cos(t*.12+y*5));const g=cx.createRadialGradient(gx,gy,0,gx,gy,r);g.addColorStop(0,'rgba('+col+',.42)');g.addColorStop(1,'rgba('+col+',0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}},
+ bougie(t){cx.fillStyle='#000';cx.fillRect(0,0,W,H);const x=W/2,y=H*.45,f=1+.06*Math.sin(t*9)+.04*Math.sin(t*23);const g=cx.createRadialGradient(x,y,0,x,y,H*.45*f);g.addColorStop(0,'rgba(255,220,160,.28)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);const cw=Math.min(W,H)*.09;const bg=cx.createLinearGradient(x-cw/2,0,x+cw/2,0);bg.addColorStop(0,'#555');bg.addColorStop(.5,'#ddd');bg.addColorStop(1,'#444');cx.fillStyle=bg;cx.fillRect(x-cw/2,y+cw*.6,cw,H*.4);cx.save();cx.translate(x+Math.sin(t*3)*2,y+cw*.5);cx.scale(1,f);const fg=cx.createRadialGradient(0,-cw*.4,0,0,-cw*.4,cw*.8);fg.addColorStop(0,'#fff');fg.addColorStop(.5,'rgba(255,230,180,.9)');fg.addColorStop(1,'rgba(255,160,60,0)');cx.fillStyle=fg;cx.beginPath();cx.ellipse(0,-cw*.45,cw*.24,cw*.75,0,0,7);cx.fill();cx.restore()},
+ engrenages(t){cx.fillStyle='#0c0c0e';cx.fillRect(0,0,W,H);const m=Math.min(W,H);[[.35,.45,.28,14,1],[.72,.38,.18,10,-1.55],[.62,.78,.22,12,-1.25]].forEach(([x,y,r,n,sp])=>{const R=m*r;cx.save();cx.translate(W*x,H*y);cx.rotate(t*.35*sp);const g=cx.createLinearGradient(-R,-R,R,R);g.addColorStop(0,'#8a8a90');g.addColorStop(1,'#2c2c30');cx.fillStyle=g;cx.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2,rr=i%2?R:R*.86;cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}cx.closePath();cx.fill();cx.fillStyle='#0c0c0e';cx.beginPath();cx.arc(0,0,R*.25,0,7);cx.fill();cx.strokeStyle='rgba(200,140,80,.6)';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,R*.55,0,7);cx.stroke();cx.restore()})},
+ livre(t){const g=cx.createRadialGradient(W*.5,H*.4,0,W*.5,H*.4,Math.max(W,H)*.7);g.addColorStop(0,'#6b4022');g.addColorStop(1,'#120804');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.save();cx.translate(W/2,H*.5);cx.rotate(-.08+Math.sin(t*.1)*.02);const pw=Math.min(W*.42,H*.3),ph=pw*1.35;for(const s of[-1,1]){cx.fillStyle=s<0?'#d9c49b':'#e8d6ae';cx.beginPath();cx.moveTo(0,-ph/2);cx.quadraticCurveTo(s*pw*.5,-ph/2-12,s*pw,-ph/2+4);cx.lineTo(s*pw,ph/2);cx.quadraticCurveTo(s*pw*.5,ph/2-10,0,ph/2);cx.fill();cx.fillStyle='rgba(60,40,20,.45)';for(let i=0;i<14;i++){const w=pw*(.62+.2*((i*7)%5)/5);cx.fillRect(s<0?-pw*.9:pw*.12,-ph/2+ph*.12+i*ph*.056,w*(s<0?1:1)*.85,2)}}cx.restore()},
+ ocean(t){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a3b5c');g.addColorStop(1,'#010812');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.globalAlpha=.12;cx.fillStyle='#bfe6ff';for(let i=0;i<6;i++){const x=W*(.1+i*.17)+Math.sin(t*.3+i)*20;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x+60,0);cx.lineTo(x+160,H);cx.lineTo(x+90,H);cx.fill()}cx.globalAlpha=1;for(let k=0;k<4;k++){cx.fillStyle='rgba(4,'+(30+k*12)+','+(60+k*15)+',.55)';cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W;x+=10)cx.lineTo(x,H*(.55+k*.12)+Math.sin(x*.012+t*(.6+k*.2)+k)*14);cx.lineTo(W,H);cx.fill()}},
+ feu(t){cx.fillStyle='#0a0302';cx.fillRect(0,0,W,H);const g=cx.createRadialGradient(W/2,H,0,W/2,H,H*.8);g.addColorStop(0,'rgba(255,120,30,.55)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);for(let i=0;i<120;i++){const r=STARS[i],life=(t*.25*(r[2]+.4)+r[0])%1;cx.globalAlpha=1-life;cx.fillStyle=life<.4?'#ffd27a':'#ff6a1a';cx.beginPath();cx.arc(W*(.2+.6*r[1])+Math.sin(t+i)*20,H*(1-life*.9),2+r[2]*3,0,7);cx.fill()}cx.globalAlpha=1},
+ carte(t){cx.fillStyle='#2a1f12';cx.fillRect(0,0,W,H);const g=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'#c9ad7a');g.addColorStop(1,'#3a2a15');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.strokeStyle='rgba(70,45,20,.35)';cx.lineWidth=1;for(let i=1;i<10;i++){cx.beginPath();cx.moveTo(W*i/10,0);cx.lineTo(W*i/10,H);cx.moveTo(0,H*i/10);cx.lineTo(W,H*i/10);cx.stroke()}cx.fillStyle='rgba(90,60,30,.55)';cx.beginPath();for(let a=0;a<7;a+=.2){const r=Math.min(W,H)*(.25+.06*Math.sin(a*5)+.03*Math.sin(a*11));cx.lineTo(W*.42+Math.cos(a)*r,H*.48+Math.sin(a)*r*.8)}cx.fill();cx.strokeStyle='#7a1d12';cx.lineWidth=3;cx.setLineDash([8,8]);cx.beginPath();const p=Math.min(1,(t%8)/6);for(let s=0;s<=p;s+=.02)cx.lineTo(W*(.15+.7*s),H*(.75-.45*Math.sin(s*3)));cx.stroke();cx.setLineDash([])},
+ colonnes(t){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1e3a');g.addColorStop(.6,'#c8774a');g.addColorStop(1,'#2b160c');cx.fillStyle=g;cx.fillRect(0,0,W,H);const sx=W/2,sy=H*.62-t*2;const sg=cx.createRadialGradient(sx,sy,0,sx,sy,W*.3);sg.addColorStop(0,'rgba(255,230,170,.9)');sg.addColorStop(1,'rgba(255,200,120,0)');cx.fillStyle=sg;cx.fillRect(0,0,W,H);cx.fillStyle='#120a06';const base=H*.78,top=H*.42,n=7,w=W*.8,x0=W*.1;cx.fillRect(x0-10,top-H*.06,w+20,H*.06);cx.beginPath();cx.moveTo(x0-14,top-H*.06);cx.lineTo(W/2,top-H*.15);cx.lineTo(x0+w+14,top-H*.06);cx.fill();for(let i=0;i<n;i++)cx.fillRect(x0+i*w/(n-1)-w/32,top,w/16,base-top);cx.fillRect(0,base,W,H-base)},
+ atome(t){cx.fillStyle='#03040c';cx.fillRect(0,0,W,H);const x=W/2,y=H*.45,R=Math.min(W,H)*.32;const g=cx.createRadialGradient(x,y,0,x,y,R*.35);g.addColorStop(0,'rgba(184,169,255,.9)');g.addColorStop(1,'rgba(184,169,255,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);for(let k=0;k<3;k++){cx.save();cx.translate(x,y);cx.rotate(k*Math.PI/3+t*.05);cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1.2;cx.beginPath();cx.ellipse(0,0,R,R*.32,0,0,7);cx.stroke();const a=t*(1.2+k*.3)+k*2;cx.fillStyle='#fff';cx.beginPath();cx.arc(Math.cos(a)*R,Math.sin(a)*R*.32,4,0,7);cx.fill();cx.restore()}},
+ chaines(t){cx.fillStyle='#050506';cx.fillRect(0,0,W,H);cx.save();cx.translate(W/2,-20);cx.rotate(Math.sin(t*.6)*.06);const L=Math.min(W,H)*.12;for(let i=0;i<8;i++){cx.strokeStyle='rgba(205,205,215,'+(.85-i*.05)+')';cx.lineWidth=L*.16;cx.beginPath();if(i%2)cx.ellipse(0,i*L*1.3,L*.12,L*.75,0,0,7);else cx.ellipse(0,i*L*1.3,L*.45,L*.75,0,0,7);cx.stroke()}cx.restore()},
+ portrait(t){cx.fillStyle='#120c08';cx.fillRect(0,0,W,H);const x=W/2,y=H*.45,rw=Math.min(W*.33,H*.24),rh=rw*1.3,s=1+t*.008;cx.save();cx.translate(x,y);cx.scale(s,s);cx.strokeStyle='#b08a3c';cx.lineWidth=rw*.14;cx.beginPath();cx.ellipse(0,0,rw,rh,0,0,7);cx.stroke();cx.strokeStyle='#e0c06a';cx.lineWidth=2;cx.beginPath();cx.ellipse(0,0,rw*1.07,rh*1.06,0,0,7);cx.stroke();cx.save();cx.beginPath();cx.ellipse(0,0,rw*.93,rh*.94,0,0,7);cx.clip();const g=cx.createLinearGradient(0,-rh,0,rh);g.addColorStop(0,'#6e6658');g.addColorStop(1,'#2a251f');cx.fillStyle=g;cx.fillRect(-rw,-rh,rw*2,rh*2);cx.fillStyle='#1a1612';cx.beginPath();cx.arc(0,-rh*.18,rw*.33,0,7);cx.fill();cx.beginPath();cx.ellipse(0,rh*.7,rw*.75,rh*.5,0,0,7);cx.fill();cx.restore();cx.restore()},
+ terre(t){D.etoiles(t*.3);const x=W/2,y=H*.48,R=Math.min(W,H)*.32;cx.save();cx.beginPath();cx.arc(x,y,R,0,7);cx.clip();const g=cx.createRadialGradient(x-R*.4,y-R*.4,R*.1,x,y,R);g.addColorStop(0,'#4fa3e0');g.addColorStop(.7,'#0c3a74');g.addColorStop(1,'#020a1c');cx.fillStyle=g;cx.fillRect(x-R,y-R,R*2,R*2);cx.fillStyle='rgba(70,130,70,.75)';for(let i=0;i<7;i++){const r=STARS[i+20],px=x+((r[0]*2*R+t*12)%(2.6*R))-1.3*R;cx.beginPath();cx.ellipse(px,y+(r[1]-.5)*R*1.4,R*(.15+r[2]*.2),R*(.1+r[0]*.15),r[2],0,7);cx.fill()}const sh=cx.createRadialGradient(x+R*.5,y+R*.4,R*.2,x+R*.3,y+R*.3,R*1.1);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.75)');cx.fillStyle=sh;cx.fillRect(x-R,y-R,R*2,R*2);cx.restore();cx.strokeStyle='rgba(140,200,255,.35)';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,R+2,0,7);cx.stroke()},
+ cerveau(t){cx.fillStyle='#000';cx.fillRect(0,0,W,H);if(brain.complete&&brain.naturalWidth){const s=Math.max(W,H)*(1.05+t*.01),ox=Math.sin(t*.05)*20;cx.drawImage(brain,(W-s)/2+ox,(H-s)/2,s,s)}},
+ pluie(t){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141a22');g.addColorStop(1,'#05070a');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.strokeStyle='rgba(180,200,220,.35)';cx.lineWidth=1;cx.beginPath();for(let i=0;i<200;i++){const r=STARS[i],x=r[0]*W+((t*60)%40),y=((r[1]+t*(.8+r[2]))%1)*H;cx.moveTo(x,y);cx.lineTo(x-4,y+18)}cx.stroke()},
+ foule(t){cx.fillStyle='#0d0b0a';cx.fillRect(0,0,W,H);const g=cx.createRadialGradient(W/2,H*.2,0,W/2,H*.2,H*.8);g.addColorStop(0,'rgba(240,200,140,.35)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);for(let row=0;row<5;row++){const sc=.5+row*.22,yy=H*(.45+row*.12);cx.fillStyle='rgb('+(20+row*4)+','+(16+row*3)+','+(14+row*3)+')';for(let i=0;i<14-row;i++){const x=(i+.5+((row%2)*.5))*W/(14-row)+Math.sin(t*.8+i+row)*3,r=W*.025*sc*2;cx.beginPath();cx.arc(x,yy,r,0,7);cx.fill();cx.beginPath();cx.ellipse(x,yy+r*2.4,r*1.6,r*1.8,0,0,7);cx.fill()}}}
+};
+
+D.photo=(t,v,st)=>{const o=imgs[v.img],im=o&&o.im;cx.fillStyle='#000';cx.fillRect(0,0,W,H);if(!im||!im.complete||!im.naturalWidth)return D.etoiles(t);const e=(performance.now()-st)/1000,z=1.06+e*.012,sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,dir=(v.img.length%2?1:-1);cx.drawImage(im,(W-im.naturalWidth*sc)/2+dir*e*3,(H-im.naturalHeight*sc)/2-e*2,im.naturalWidth*sc,im.naturalHeight*sc)};
+function drawV(v,t,st){if(typeof v==='string')D[v](t);else D.photo(t,v,st)}
+function frame(now){const t=(now-t0)/1000;cx.setTransform(DPR,0,0,DPR,0,0);if(fade<1&&prevVis){drawV(prevVis,t,prevT);cx.globalAlpha=fade;drawV(vis,t,visT);cx.globalAlpha=1;fade=Math.min(1,fade+.025)}else drawV(vis,t,visT);raf=requestAnimationFrame(frame)}
+function startLoop(){rs();cancelAnimationFrame(raf);vis='cerveau';prevVis=null;fade=1;raf=requestAnimationFrame(frame)}
+function stopLoop(){cancelAnimationFrame(raf)}
+
+/* ---------- debate ---------- */
+let deb=null,side=null,chat=[],busy=false;
+async function loadDebate(){
+  const w=weekOf(dayNum()),[dom,t]=theme(w);
+  $('debWk').textContent='Semaine '+w;$('debTheme').textContent=t;
+  const k='debate-w'+w;deb=ls.get(k,null);
+  if(!deb){
+    $('debLoad').classList.remove('hide');$('debBody').classList.add('hide');
+    $('debLoad').innerHTML='<p class="muted" style="margin:0">Claude prépare le débat de la semaine…</p>';
+    try{deb=await claudeJSON(`Prépare un débat de culture générale en français pour un jeune adulte curieux, sur le thème de la semaine « ${t} » (${dom}).
+Donne une question de débat ouverte et vraiment discutable, 3 arguments pour, 3 contre (courts), et 6 ressources réelles et connues pour se cultiver avant : livres, documentaires, films et vidéos YouTube de chaînes françaises reconnues (ex. Science Étonnante, Nota Bene, Le Monde en Cartes, Dirty Biology, ScienceClic, Arte). N'invente aucun titre : si tu doutes, donne une recherche générale.
+Réponds UNIQUEMENT en JSON : {"question":"...","pour":["..."],"contre":["..."],"ressources":[{"type":"Livre|Documentaire|Film|YouTube","titre":"...","auteur":"auteur, réalisateur ou chaîne","recherche":"mots-clés pour le retrouver"}]}`);
+      ls.set(k,deb)}catch(e){$('debLoad').innerHTML='<p class="muted" style="margin:0">'+esc(errMsg(e))+'</p>';return}
+  }
+  $('debLoad').classList.add('hide');$('debBody').classList.remove('hide');
+  $('debQ').textContent=deb.question||'';
+  $('debPour').innerHTML=(deb.pour||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+  $('debContre').innerHTML=(deb.contre||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+  $('debRes').innerHTML=(deb.ressources||[]).map(r=>{const q=encodeURIComponent(r.recherche||(r.titre+' '+(r.auteur||'')));const u=r.type==='YouTube'?'https://www.youtube.com/results?search_query='+q:'https://www.google.com/search?q='+q;return '<a href="'+u+'" target="_blank" rel="noopener"><em>'+esc(r.type)+'</em><div>'+esc(r.titre)+'<small>'+esc(r.auteur||'')+'</small></div></a>'}).join('');
+  const c=ls.get('chat-w'+w,null);chat=c?c.chat:[];side=c?c.side:null;drawChat();
+}
+function drawChat(){$('pPour').classList.toggle('on',side==='pour');$('pContre').classList.toggle('on',side==='contre');$('chat').innerHTML=chat.map(m=>'<div class="msg '+(m.role==='user'?'me':'ai')+'">'+esc(m.content)+'</div>').join('')}
+const saveChat=()=>ls.set('chat-w'+weekOf(dayNum()),{chat,side});
+$('pPour').onclick=()=>{side='pour';saveChat();drawChat()};$('pContre').onclick=()=>{side='contre';saveChat();drawChat()};
+async function send(){
+  const txt=$('draft').value.trim();if(!txt||busy)return;
+  if(!side)side='pour';
+  busy=true;chat.push({role:'user',content:txt});$('draft').value='';drawChat();
+  const el=document.createElement('div');el.className='msg ai';el.textContent='…';$('chat').appendChild(el);el.scrollIntoView({block:'end',behavior:'smooth'});
+  const sys=`Tu es un adversaire de débat bienveillant mais exigeant, en français. Question : « ${deb.question} ». L'utilisateur est ${side.toUpperCase()}, tu défends donc l'autre camp avec de vrais faits, dates et exemples. Réponds en 80 à 130 mots, sans mise en forme markdown : réagis à son argument, signale toute erreur factuelle, apporte un contre-argument solide, puis termine par une question qui le pousse à approfondir. Si on te demande un bilan, note sa performance sur 10 et dis ce qu'il doit lire ou regarder pour progresser.`;
+  try{const r=await claude(chat,700,sys);el.textContent=r;chat.push({role:'assistant',content:r});if(chat.length===2){S.debates++;save();render()}}
+  catch(e){el.textContent=errMsg(e);chat.pop()}
+  busy=false;saveChat();
+}
+$('send').onclick=send;
+$('draft').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('resetChat').onclick=()=>{chat=[];side=null;saveChat();drawChat()};
+
+/* ---------- settings ---------- */
+function fillVoices(){$('voice').innerHTML='<option value="">Automatique (meilleure voix française)</option>'+voices.map(v=>'<option'+(v.name===CFG.voice?' selected':'')+' value="'+esc(v.name)+'">'+esc(v.name)+' ('+esc(v.lang)+')</option>').join('')}
+function fillSet(){$('kA').value=CFG.key;$('kU').value=CFG.unsplash;$('rate').value=CFG.rate;$('rateV').textContent=(+CFG.rate).toFixed(2);fillVoices();$('testOut').textContent=''}
+$('rate').oninput=()=>$('rateV').textContent=(+$('rate').value).toFixed(2);
+function readSet(){CFG={key:$('kA').value.trim(),unsplash:$('kU').value.trim(),voice:$('voice').value,rate:+$('rate').value};ls.set('cfg',CFG);render()}
+$('saveSet').onclick=()=>{readSet();$('testOut').textContent='Enregistré.';};
+$('testSet').onclick=async()=>{
+  readSet();const out=$('testOut');out.textContent='Test en cours…';
+  say('Bonsoir. Ce soir, je vais te raconter une histoire.');
+  const r=[];
+  try{await claude([{role:'user',content:'Réponds juste OK.'}],10);r.push('Claude : ✓')}catch(e){r.push('Claude : ✗ '+errMsg(e))}
+  if(CFG.unsplash){const p=await photo('nebula');r.push('Unsplash : '+(p?'✓':'✗ clé invalide ou limite atteinte'))}else r.push('Unsplash : pas de clé (fonds animés)');
+  out.textContent=r.join(' · ');
+};
+$('wipe').onclick=()=>{if($('wipe').dataset.c){try{Object.keys(localStorage).filter(k=>k.startsWith('cortex.')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}else{$('wipe').dataset.c=1;$('wipe').textContent='Appuie encore pour tout effacer'}};
+
+render();
+if(!CFG.key)show('settings');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
