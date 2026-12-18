@@ -72,16 +72,25 @@ header span{margin-left:auto;font-size:14px}
     <img src="brain.jpg" alt="">
     <div class="txt"><small id="heroWeek">Semaine 1</small><h1 id="heroTitle">L'histoire de ce soir</h1><p id="heroSub">Une histoire narrée, environ 2 minutes.</p></div>
   </div>
+  <section id="book" class="week" style="margin-top:18px">
+    <span class="muted" style="font-size:14px">À trouver à la médiathèque du Bachut (Lyon 8e)</span>
+    <p id="bkWhy" style="margin:8px 0 12px"></p>
+    <ul id="bkWhere" style="margin:0 0 12px;padding-left:18px;font-size:15px"></ul>
+    <b style="font-family:var(--serif);font-size:22px">Questions pendant ta lecture</b>
+    <ol id="bkQ" style="margin:8px 0 12px;padding-left:20px"></ol>
+    <p class="muted" id="bkDeb" style="margin:0;font-size:15px"></p>
+    <a class="ghost" href="https://www.bm-lyon.fr/" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">Horaires et catalogue de la bibliothèque</a>
+  </section>
   <div class="warn hide" id="needKey">Pour que Claude écrive tes histoires, ajoute ta clé API dans <a href="#" id="goSet">Réglages</a>.</div>
-  <button class="play" id="playBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span>Regarder l'histoire du soir</span></button>
+  <button class="play hide" id="playBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span>Regarder l'histoire du soir</span></button>
   <button class="ghost" id="regen">Nouvelle histoire sur ce thème</button>
-  <div class="week"><span class="muted" style="font-size:14px" id="wkNum">Semaine 1 sur 52</span><h2 id="wkTitle">—</h2><div class="dots" id="dots"></div></div>
-  <div class="stats">
+  <div class="week hide"><span class="muted" style="font-size:14px" id="wkNum">Semaine 1 sur 52</span><h2 id="wkTitle">—</h2><div class="dots" id="dots"></div></div>
+  <div class="stats hide">
     <div><b id="stDone">0</b><span>histoires vues</span></div>
     <div><b id="stStreak">0</b><span>soirs d'affilée</span></div>
     <div><b id="stDeb">0</b><span>débats</span></div>
   </div>
-  <h3 class="sec">Histoires vues</h3>
+  <h3 class="sec">Livres lus</h3>
   <div class="list" id="past"><p class="muted">Ta première histoire t'attend ce soir.</p></div>
 </main>
 
@@ -110,12 +119,12 @@ header span{margin-left:auto;font-size:14px}
 <main id="debate" class="wrap debate hide">
   <header><img src="brain.jpg" alt=""><b>Débat</b><span class="muted" id="debWk">Semaine 1</span></header>
   <h1 id="debTheme">Le débat de la semaine</h1>
-  <p class="muted" style="margin:0">Prépare-toi avec les ressources, puis défends ta position face à Claude.</p>
+  <p class="muted" style="margin:0">Chaque samedi, on débat du livre de la semaine précédente.</p>
   <div id="debLoad" class="qbox"><p class="muted" style="margin:0">Préparation du débat…</p></div>
   <div id="debBody" class="hide">
     <div class="qbox"><span class="muted" style="font-size:14px">La question</span><h2 id="debQ"></h2>
       <div class="sides"><div><b>Pour</b><ul id="debPour"></ul></div><div><b>Contre</b><ul id="debContre"></ul></div></div></div>
-    <h3 class="sec">Pour te cultiver avant</h3>
+    <h3 class="sec hide">Pour te cultiver avant</h3>
     <div class="res" id="debRes"></div>
     <h3 class="sec">Débattre avec Claude</h3>
     <p class="muted" style="margin:0;font-size:15px">Choisis ton camp et écris ton premier argument : le débat s'ouvre dans l'app Claude, qui défendra l'autre camp.</p>
@@ -161,15 +170,15 @@ header span{margin-left:auto;font-size:14px}
 </main>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:rgba(8,8,11,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:rgba(8,8,11,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
 nav button{display:grid;justify-items:center;gap:2px;min-height:48px;font-size:12px;color:var(--mute)}
 nav button svg{width:22px;height:22px}
 nav button.on{color:var(--ink)}
 </style>
 <nav>
-  <button data-t="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4.5v15l13-7.5z"/></svg>Ce soir</button>
+  <button data-t="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4.5v15l13-7.5z"/></svg>Livre</button>
   <button data-t="debate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11v8H8l-4 3zM10 16h6l4 3v-9h-3"/></svg>Débat</button>
-  <button data-t="path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V5M5 5h10l-2 4 2 4H5"/></svg>Parcours</button>
+  <button data-t="path" class="hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V5M5 5h10l-2 4 2 4H5"/></svg>Parcours</button>
   <button data-t="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Réglages</button>
 </nav>
 
@@ -440,6 +449,13 @@ function stopLoop(){cancelAnimationFrame(raf)}
 /* ---------- debate ---------- */
 let deb=null,side=null,chat=[],busy=false;
 async function loadDebate(){
+  const prev=BOOKS[BOOKS.length-2],cur=BOOKS[BOOKS.length-1];
+  if(cur){$('debWk').textContent='';
+    if(prev&&prev.debatQ){$('debTheme').textContent=prev.titre;deb=prev.debatQ;$('debLoad').classList.add('hide');$('debBody').classList.remove('hide');
+      $('debQ').textContent=deb.question;$('debPour').innerHTML=deb.pour.map(x=>'<li>'+esc(x)+'</li>').join('');$('debContre').innerHTML=deb.contre.map(x=>'<li>'+esc(x)+'</li>').join('');$('debRes').innerHTML='';
+      const c=ls.get('chat-b'+prev.n,null);chat=c?c.chat:[];side=c?c.side:null;drawChat();return}
+    $('debTheme').textContent=cur.titre;$('debBody').classList.add('hide');$('debLoad').classList.remove('hide');
+    $('debLoad').innerHTML='<p style="margin:0">Premier débat le <b>'+esc(fmt(cur.debat))+'</b>, sur '+esc(cur.titre)+'. Lis le livre d’ici là.</p>';return}
   const w=weekOf(dayNum()),[dom,t]=theme(w);
   $('debWk').textContent='Semaine '+w;$('debTheme').textContent=t;
   const k='debate-w'+w;deb=ls.get(k,null);
@@ -494,7 +510,23 @@ $('testSet').onclick=async()=>{
 };
 $('wipe').onclick=()=>{if($('wipe').dataset.c){try{Object.keys(localStorage).filter(k=>k.startsWith('cortex.')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}else{$('wipe').dataset.c=1;$('wipe').textContent='Appuie encore pour tout effacer'}};
 
-render();
+const fmt=d=>{const[a,b,c]=d.split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
+let BOOKS=[];
+async function loadBooks(){try{const r=await fetch('books.json',{cache:'no-cache'});BOOKS=(await r.json()).livres||[]}catch(e){BOOKS=ls.get('books',[])}ls.set('books',BOOKS);renderBook()}
+function renderBook(){
+  const b=BOOKS[BOOKS.length-1];if(!b)return;
+  $('dayLbl').textContent='Livre n°'+b.n;
+  $('heroWeek').textContent='Le livre de la semaine';$('heroTitle').textContent=b.titre;$('heroSub').textContent=b.auteur+' · '+b.annee+' · '+b.pages;
+  $('bkWhy').textContent=b.pourquoi;
+  $('bkWhere').innerHTML=b.ou.map(x=>'<li>'+esc(x)+'</li>').join('');
+  $('bkQ').innerHTML=b.questions.map(x=>'<li>'+esc(x)+'</li>').join('');
+  $('bkDeb').textContent='Débat sur ce livre : '+fmt(b.debat)+'.';
+  const lus=BOOKS.slice(0,-1);
+  $('past').innerHTML=lus.length?lus.reverse().map(x=>'<div class="item done"><em>n°'+x.n+'</em><div>'+esc(x.titre)+'<small>'+esc(x.auteur)+'</small></div></div>').join(''):'<p class="muted">Ton premier livre est en cours.</p>';
+  const prev=BOOKS[BOOKS.length-2];
+  if(prev&&prev.debatQ){deb={question:prev.debatQ.question,pour:prev.debatQ.pour,contre:prev.debatQ.contre,ressources:[]}}
+}
+render();renderBook();loadBooks();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

@@ -1,0 +1,24 @@
+{
+ "livres": [
+  {
+   "n": 1,
+   "titre": "L'Étranger",
+   "auteur": "Albert Camus",
+   "annee": 1942,
+   "pages": "environ 120 pages",
+   "depuis": "2026-12-18",
+   "debat": "2026-12-26",
+   "pourquoi": "Un des romans français les plus lus au monde. Meursault, un homme qui semble indifférent à tout, bascule dans un drame sur une plage d'Alger.",
+   "ou": [
+    "Gros caractères : rez-de-chaussée, espace accessibilité, cote LV CAMU (disponible le 18 déc.)",
+    "Poche Folioplus : 2ᵉ étage, cote R CAMU (empruntée, retour prévu le 19 déc.)"
+   ],
+   "questions": [
+    "Meursault est-il un monstre, ou simplement honnête ?",
+    "Pourquoi le procès parle-t-il autant de l'enterrement de sa mère ?",
+    "Que veut dire le titre « L'Étranger » ?"
+   ],
+   "debatQ": null
+  }
+ ]
+}
