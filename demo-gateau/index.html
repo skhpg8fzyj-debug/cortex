@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mie Dorée pâtisserie</title>
+<meta name="claude:search" content="Site vitrine de démonstration d'une pâtisserie fictive. Au défilement, un gâteau 3D reçoit un coulis de framboise, un nappage au chocolat et une framboise, puis il est découpé dans une assiette. Suivent une vitrine de quatre gâteaux et un panier. Scrollytelling, landing page animée au scroll.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--creme:#f6e6c8;--rose:#f7b9c4;--choco:#7a3020;--noir:#2a120b;--framb:#b3123f;--titre:"DM Serif Display",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--creme);color:var(--noir);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2{font:400 clamp(44px,6.2vw,92px)/1 var(--titre);letter-spacing:-.015em}
+h1 em,h2 em{display:block}
+a{color:inherit}
+button,.btn{font:500 16px/1 "DM Sans",sans-serif;min-height:48px;padding:0 24px;border-radius:99px;border:1.5px solid currentColor;background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .15s}
+button:active,.btn:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--framb);outline-offset:3px}
+.plein{background:var(--noir);color:#fff;border-color:var(--noir)}
+
+nav{position:fixed;z-index:5;inset:0 0 auto;height:68px;padding:0 max(4vw,16px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:var(--nav,var(--noir))}
+nav.pose{background:var(--creme);color:var(--noir)}
+nav>div{display:flex;gap:26px}
+nav>div a{text-decoration:none;padding:12px 0}
+nav b{font:400 27px/1 var(--titre)}
+nav button{justify-self:end;border:0;padding:0 4px}
+
+#scene{height:620vh;background:var(--creme)}
+#cadre{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+canvas{position:absolute;top:0;right:0;width:min(58vw,91svh);aspect-ratio:10/11;
+  -webkit-mask:linear-gradient(90deg,#0000,#000 5%),linear-gradient(#000 88%,#0000);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,#0000,#000 5%),linear-gradient(#000 88%,#0000);mask-composite:intersect}
+.txt{position:absolute;left:max(6vw,20px);top:50%;width:min(40vw,600px);transform:translateY(-50%);opacity:0;visibility:hidden}
+.txt:first-of-type{opacity:1;visibility:visible}
+.txt p{margin:22px 0 28px;max-width:34ch;font-size:19px}
+#barre{position:absolute;left:0;bottom:0;height:4px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:0 0;opacity:.55}
+
+#ruban{background:var(--choco);color:#fff;overflow:hidden;white-space:nowrap;padding:16px 0;font:italic 400 23px/1.2 var(--titre)}
+#ruban div{display:inline-block;animation:r 32s linear infinite}
+#ruban span{padding:0 26px}
+@keyframes r{to{transform:translateX(-50%)}}
+
+section{padding:clamp(56px,8vw,120px) max(4vw,16px)}
+.in{max-width:1240px;margin:auto}
+section h2{font-size:clamp(38px,4.6vw,64px)}
+section h2 em{display:inline}
+#vitrine{background:#fffaf0}
+#grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}
+article{display:flex;flex-direction:column}
+article figure{margin:0 0 16px;border-radius:18px;overflow:hidden}
+article img{display:block;width:100%;transition:transform .5s}
+article:hover img{transform:scale(1.05)}
+h3{font:400 25px/1.15 var(--titre)}
+article p{margin:6px 0 16px;flex:1;font-size:16px}
+article button{justify-content:space-between;width:100%}
+#coeur{background:var(--rose);display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:5vw;padding-block:0}
+#coeur img{width:100%;display:block}
+#coeur p{margin:20px 0 28px;max-width:44ch}
+#coeur>div{padding-block:56px}
+#venir{background:var(--choco);color:#fff}
+#venir .in{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:40px}
+#venir h3{margin-bottom:10px}
+footer{background:var(--noir);color:#fff;padding:28px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:15px}
+
+dialog{margin:0 0 0 auto;height:100%;max-height:none;width:min(430px,100%);max-width:none;border:0;padding:24px;background:#fffaf0;color:var(--noir)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#2a120b99}
+dialog header{display:flex;justify-content:space-between;align-items:center}
+dialog header h2{font-size:36px}
+#lignes{flex:1;overflow:auto;padding:16px 0}
+.li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:1px solid #2a120b26}
+.li div{display:flex;align-items:center;gap:12px}
+.li button{width:44px;min-height:44px;padding:0;font-size:20px}
+#total{display:flex;justify-content:space-between;font:400 26px/1 var(--titre);padding:18px 0}
+#note{margin-top:12px;font-size:15px}
+
+@media(max-width:900px){
+  nav{grid-template-columns:1fr auto}nav>div{display:none}
+  canvas{right:50%;transform:translateX(50%);width:min(100vw,56svh)}
+  .txt{top:auto;bottom:max(5svh,28px);transform:none;width:auto;right:20px}
+  .txt p{margin:12px 0 18px;font-size:17px}
+  h1,h2{font-size:clamp(40px,11.5vw,64px)}
+  #grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}
+  #coeur,#venir .in{grid-template-columns:minmax(0,1fr)}
+  #coeur{padding-top:24px;gap:0}#coeur>div{padding-top:8px}
+}
+@media(max-width:480px){article button{padding:0 14px;font-size:15px}h3{font-size:22px}}
+@media(prefers-reduced-motion:reduce){#ruban div{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav">
+  <div><a href="#vitrine">La vitrine</a><a href="#coeur">Le cœur coulant</a><a href="#venir">Nous trouver</a></div>
+  <b>Mie Dorée</b>
+  <button id="ouvrir" type="button">Panier (<span id="nb">0</span>)</button>
+</nav>
+
+<main>
+<div id="scene"><div id="cadre">
+  <canvas id="toile" width="760" height="836" role="img" aria-label="Un gâteau doré reçoit un coulis de framboise, un nappage au chocolat et une framboise, puis une part est découpée."></canvas>
+  <div class="txt"><h1>Doré par <em>nature.</em></h1><p>Du beurre, des œufs, une croûte bien cuite. Le reste arrive quand vous descendez.</p><button data-add="nature" type="button">Commander, 5 €</button></div>
+  <div class="txt"><h2>Un cœur <em>framboise.</em></h2><p>Un coulis mi-cuit, versé à la main jusqu'au bord du puits.</p><button data-add="chocolat" type="button">Commander, 7 €</button></div>
+  <div class="txt"><h2>Nappé de <em>chocolat.</em></h2><p>Un glaçage noir qui coule, puis fige en une coque fine.</p><button data-add="chocolat" type="button">Commander, 7 €</button></div>
+  <div class="txt"><h2>À vous de <em>couper.</em></h2><p>La première part libère le coulis. Gardez une cuillère à portée.</p><button class="plein" data-add="chocolat" type="button">Ajouter au panier, 7 €</button></div>
+  <div id="barre"></div>
+</div></div>
+
+<div id="ruban" aria-hidden="true"><div id="defile"></div></div>
+
+<section id="vitrine"><div class="in"><h2>La vitrine <em>du jour</em></h2><div id="grille"></div></div></section>
+
+<section id="coeur"><img src="img/139.webp" alt="Le gâteau découpé, son coulis s'étale dans l'assiette" width="760" height="836" loading="lazy">
+  <div><h2>Dix minutes à température ambiante</h2><p>Sortez le gâteau du réfrigérateur, laissez-le dix minutes sur le plan de travail, puis coupez. Le nappage craque encore et le cœur redevient fluide.</p><button class="plein" data-add="chocolat" type="button">Commander le chocolat framboise</button></div>
+</section>
+
+<section id="venir"><div class="in">
+  <h2>Passez à la boutique</h2>
+  <div><h3>Horaires</h3><p>Du mardi au samedi, 8 h à 19 h<br>Dimanche, 8 h à 13 h</p></div>
+  <div><h3>Adresse</h3><p>12 rue des Exemples<br>75000 Paris</p></div>
+</div></section>
+</main>
+<footer><span>Mie Dorée</span><span>Site de démonstration : marque, prix et adresse fictifs.</span></footer>
+
+<dialog id="panier" aria-labelledby="pt"><header><h2 id="pt">Panier</h2><button id="fermer" type="button">Fermer</button></header>
+  <div id="lignes"></div><div id="total"><span>Total</span><span id="somme"></span></div>
+  <button class="plein" id="payer" type="button">Passer commande</button><p id="note" role="status"></p></dialog>
+
+<script>
+{
+const $ = i => document.getElementById(i);
+
+/* ---- Réglages : tout ce qui change quand on remplace le gâteau par de vraies vidéos ---- */
+const NB = 140;                                                   // nombre d'images dans img/
+const url = i => `img/${String(i).padStart(3, '0')}.webp`;
+const FONDS = [[0,'f6e6c8'],[21,'f6e6c8'],[27,'f7b9c4'],[52,'f7b9c4'],[58,'7a3020'],[96,'7a3020'],[103,'f6e6c8'],[139,'f6e6c8']];
+const ENCRES = [[0,'2a120b'],[53,'2a120b'],[57,'ffffff'],[97,'ffffff'],[101,'2a120b'],[139,'2a120b']];
+const TEXTES = [[-9,20],[27,51],[58,95],[103,999]];               // images où chaque texte est visible
+/* ---------------------------------------------------------------------------------------- */
+
+const rgb = h => [0,2,4].map(k => parseInt(h.substr(k, 2), 16));
+const couleur = (T, f) => { let i = 1; while (i < T.length - 1 && T[i][0] < f) i++;
+  const [a, A] = T[i-1], [b, B] = T[i], t = Math.min(1, Math.max(0, (f-a)/(b-a))), q = rgb(B);
+  return `rgb(${rgb(A).map((v, k) => Math.round(v + (q[k]-v)*t))})`; };
+
+const scene = $('scene'), cadre = $('cadre'), nav = $('nav'), toile = $('toile'), cx = toile.getContext('2d');
+const txt = [...document.querySelectorAll('.txt')], images = [], calme = matchMedia('(prefers-reduced-motion:reduce)');
+let pos = 0, vue = -1, attente = 0;
+
+function dessine(f) {
+  // l'image voulue, sinon la plus proche déjà chargée
+  let n = Math.round(f), d = 0;
+  while (d < NB && !images[n-d] && !images[n+d]) d++;
+  const im = images[n-d] || images[n+d];
+  if (im && im !== vue) { cx.clearRect(0, 0, 760, 836); cx.drawImage(im, 0, 0, 760, 836); vue = im; }
+  cadre.style.background = couleur(FONDS, f);
+  const e = couleur(ENCRES, f); cadre.style.color = e; nav.style.setProperty('--nav', e);
+  txt.forEach((t, i) => { const [a, b] = TEXTES[i], o = Math.min(1, Math.max(0, Math.min(f-a+5, b+5-f)/5));
+    t.style.opacity = o; t.style.visibility = o > .02 ? 'visible' : 'hidden'; });
+  $('barre').style.transform = `scaleX(${f/(NB-1)})`;
+}
+function pas() {
+  const r = scene.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top/(r.height - innerHeight)));
+  nav.classList.toggle('pose', r.bottom < 70);
+  const but = Math.min(1, p*1.04)*(NB-1);                          // petite pause sur la dernière image
+  pos = calme.matches || Math.abs(but-pos) < .05 ? but : pos + (but-pos)*.16;
+  dessine(pos);
+  attente = pos === but ? 0 : requestAnimationFrame(pas);
+}
+const reveille = () => { attente ||= requestAnimationFrame(pas); };
+addEventListener('scroll', reveille, {passive: true}); addEventListener('resize', reveille);
+
+// chargement : d'abord une image sur huit, puis on affine
+const ordre = []; for (const s of [8, 4, 2, 1]) for (let i = 0; i < NB; i += s) if (!ordre.includes(i)) ordre.push(i);
+const suivante = () => { const i = ordre.shift(); if (i === undefined) return;
+  const im = new Image(); im.onload = () => { images[i] = im; reveille(); suivante(); }; im.onerror = suivante; im.src = url(i); };
+for (let k = 0; k < 6; k++) suivante();
+reveille();
+
+/* ---- Vitrine et panier ---- */
+const GATEAUX = [
+  {id:'chocolat', nom:'Chocolat framboise', prix:7, fond:'#f7b9c4', texte:'Cœur coulant, glaçage noir, framboise fraîche.'},
+  {id:'pistache', nom:'Pistache framboise', prix:7.5, fond:'#f3d9a4', texte:'Glaçage à la pistache, cœur framboise acidulé.'},
+  {id:'citron', nom:'Citron', prix:6.5, fond:'#e9a08a', texte:'Glaçage au citron jaune, cœur framboise.'},
+  {id:'nature', nom:'Nature', prix:5, fond:'#e8cfa0', texte:'La pâte seule, dorée au beurre.'}];
+const euro = v => v.toLocaleString('fr-FR', {style:'currency', currency:'EUR'});
+$('grille').innerHTML = GATEAUX.map(g => `<article><figure style="background:${g.fond}"><img src="img/${g.id}.webp" alt="Gâteau ${g.nom}" width="640" height="704" loading="lazy"></figure><h3>${g.nom}</h3><p>${g.texte}</p><button type="button" data-add="${g.id}"><span>Ajouter</span><span>${euro(g.prix)}</span></button></article>`).join('');
+$('defile').innerHTML = ['Cuit chaque matin','Retrait en boutique','Coulis maison','Chocolat noir','À partager, ou pas'].map(t => `<span>${t}</span><span>·</span>`).join('').repeat(4);
+
+const panier = {}, boite = $('panier');
+function maj() {
+  const l = GATEAUX.filter(g => panier[g.id]);
+  $('nb').textContent = l.reduce((s, g) => s + panier[g.id], 0);
+  $('somme').textContent = euro(l.reduce((s, g) => s + panier[g.id]*g.prix, 0));
+  $('lignes').innerHTML = l.map(g => `<div class="li"><h3>${g.nom}</h3><span>${euro(g.prix*panier[g.id])}</span><div><button type="button" data-q="-1" data-id="${g.id}" aria-label="Retirer un ${g.nom}">−</button><span>${panier[g.id]}</span><button type="button" data-q="1" data-id="${g.id}" aria-label="Ajouter un ${g.nom}">+</button></div></div>`).join('') || '<p>Votre panier est vide. Choisissez un gâteau dans la vitrine.</p>';
+  $('payer').disabled = !l.length; $('payer').style.opacity = l.length ? 1 : .4; $('note').textContent = '';
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-add]'), q = e.target.closest('[data-q]');
+  if (a) { panier[a.dataset.add] = (panier[a.dataset.add] || 0) + 1; maj(); if (!boite.open) boite.showModal(); }
+  if (q) { panier[q.dataset.id] = Math.max(0, panier[q.dataset.id] + +q.dataset.q); maj(); }
+  if (e.target === boite) boite.close();
+});
+$('ouvrir').onclick = () => boite.showModal(); $('fermer').onclick = () => boite.close();
+$('payer').onclick = () => $('note').textContent = "Démonstration : le paiement n'est pas branché, aucune commande n'est envoyée.";
+maj();
+}
+</script>
+</body>
+</html>
