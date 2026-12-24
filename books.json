@@ -2,21 +2,21 @@
  "livres": [
   {
    "n": 1,
-   "titre": "L'Étranger",
+   "titre": "La Peste",
    "auteur": "Albert Camus",
-   "annee": 1942,
-   "pages": "environ 120 pages",
-   "depuis": "2026-12-18",
-   "debat": "2026-12-26",
-   "pourquoi": "Un des romans français les plus lus au monde. Meursault, un homme qui semble indifférent à tout, bascule dans un drame sur une plage d'Alger.",
+   "annee": 1947,
+   "pages": "environ 300 pages",
+   "depuis": "2026-12-24",
+   "debat": "2027-01-02",
+   "pourquoi": "La ville d'Oran est coupée du monde par une épidémie. Certains se battent, d'autres veulent fuir ou en profitent : chacun révèle qui il est.",
    "ou": [
-    "Gros caractères : rez-de-chaussée, espace accessibilité, cote LV CAMU (disponible le 18 déc.)",
-    "Poche Folioplus : 2ᵉ étage, cote R CAMU (empruntée, retour prévu le 19 déc.)"
+    "Emprunté au Bachut le 24 décembre",
+    "Rythme conseillé : environ 35 pages par jour pour finir avant le débat"
    ],
    "questions": [
-    "Meursault est-il un monstre, ou simplement honnête ?",
-    "Pourquoi le procès parle-t-il autant de l'enterrement de sa mère ?",
-    "Que veut dire le titre « L'Étranger » ?"
+    "Pourquoi le docteur Rieux continue-t-il, même quand il perd ?",
+    "Rambert a-t-il le droit de vouloir fuir pour retrouver celle qu'il aime ?",
+    "Que représente la peste, à part la maladie ?"
    ],
    "debatQ": null
   }
